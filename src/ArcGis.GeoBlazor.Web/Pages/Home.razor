@@ -1,0 +1,145 @@
+@page "/"
+@inject HttpClient Http
+
+<PageTitle>Suite ArcGIS</PageTitle>
+
+<h1>Suite ArcGIS - Facturation et Logistique</h1>
+<p>
+    Application Blazor WebAssembly avec GeoBlazor mettant en avant la facturation (CRUD) et la livraison.
+    Le backend REST .NET fournit les données, tandis qu'ArcGIS assure la cartographie et l'optimisation des tournées.
+    Définissez votre clé API ArcGIS via la variable d'environnement <code>ARCGIS_API_KEY</code>.
+</p>
+
+@if (_route is null)
+{
+    <p>Chargement des données...</p>
+}
+else
+{
+    <div class="row mb-3">
+        <div class="col">
+            <h3>Factures récentes</h3>
+            <table class="table table-striped">
+                <thead>
+                <tr>
+                    <th>Facture</th>
+                    <th>Client</th>
+                    <th>Total</th>
+                    <th>Statut</th>
+                    <th>Échéance</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var invoice in _invoices)
+                {
+                    <tr>
+                        <td>@invoice.InvoiceNumber</td>
+                        <td>@invoice.ClientId</td>
+                        <td>@invoice.Total.ToString("N2") €</td>
+                        <td>@invoice.Status</td>
+                        <td>@invoice.DueOn.ToString("d")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <MapView Style="height: 540px;">
+        <Map BasemapStyle="BasemapStyle.ArcGISStreets">
+            <GraphicsLayer>
+                @foreach (var stop in _route.OrderedStops)
+                {
+                    <Graphic Id="@stop.Order">
+                        <PointGeometry Latitude="@stop.Location.Latitude" Longitude="@stop.Location.Longitude" />
+                        <SimpleMarkerSymbol Size="14"
+                                            Color="@(stop.Order == 1 ? "#028090" : "#f7b801")"
+                                            OutlineColor="#083D77"
+                                            OutlineWidth="1.5" />
+                        <PopupTemplate Title="@stop.Name">
+                            <PopupField Label="Ordre" FieldName="Order" />
+                            @if (stop.DistanceFromPreviousKm.HasValue)
+                            {
+                                <PopupField Label="Distance (km)" Value="@(stop.DistanceFromPreviousKm.Value.ToString("N2"))" />
+                            }
+                        </PopupTemplate>
+                    </Graphic>
+                }
+            </GraphicsLayer>
+        </Map>
+    </MapView>
+}
+
+@code {
+    private IReadOnlyList<InvoiceDto> _invoices = Array.Empty<InvoiceDto>();
+    private OptimizeRouteResponseDto? _route;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadInvoicesAsync();
+        await LoadRouteAsync();
+    }
+
+    private async Task LoadInvoicesAsync()
+    {
+        try
+        {
+            _invoices = await Http.GetFromJsonAsync<IReadOnlyList<InvoiceDto>>("https://localhost:5001/api/invoices")
+                        ?? Array.Empty<InvoiceDto>();
+        }
+        catch
+        {
+            _invoices = new List<InvoiceDto>
+            {
+                new(Guid.NewGuid(), Guid.NewGuid(), "INV-2024-0001", DateOnly.FromDateTime(DateTime.Today.AddDays(-3)), DateOnly.FromDateTime(DateTime.Today.AddDays(27)), "Sent", 2580m, 516m, 3096m),
+                new(Guid.NewGuid(), Guid.NewGuid(), "INV-2024-0002", DateOnly.FromDateTime(DateTime.Today.AddDays(-10)), DateOnly.FromDateTime(DateTime.Today.AddDays(20)), "Draft", 3899m, 779.8m, 4678.8m)
+            };
+        }
+    }
+
+    private async Task LoadRouteAsync()
+    {
+        var payload = new OptimizeRouteRequestDto(
+            new DeliveryStopDto("Depot Paris", new GeoCoordinateDto(48.8566, 2.3522)),
+            new List<DeliveryStopDto>
+            {
+                new("Client Louvre", new GeoCoordinateDto(48.8606, 2.3376)),
+                new("Client Nation", new GeoCoordinateDto(48.8485, 2.3951)),
+                new("Client Courbevoie", new GeoCoordinateDto(48.8967, 2.2567))
+            });
+
+        try
+        {
+            var response = await Http.PostAsJsonAsync("https://localhost:5001/api/logistics/optimized-route", payload);
+            _route = await response.Content.ReadFromJsonAsync<OptimizeRouteResponseDto>();
+        }
+        catch
+        {
+            _route = new OptimizeRouteResponseDto(new List<RouteStepDto>
+            {
+                new("Depot Paris", new GeoCoordinateDto(48.8566, 2.3522), 1, null, null),
+                new("Client Louvre", new GeoCoordinateDto(48.8606, 2.3376), 2, 2.1, 6.3),
+                new("Client Nation", new GeoCoordinateDto(48.8485, 2.3951), 3, 5.4, 12.2),
+                new("Client Courbevoie", new GeoCoordinateDto(48.8967, 2.2567), 4, 8.2, 18.5),
+                new("Retour depot", new GeoCoordinateDto(48.8566, 2.3522), 5, 6.7, 10.5)
+            }, 22.4, 47.5);
+        }
+    }
+
+    private record InvoiceDto(
+        Guid Id,
+        Guid ClientId,
+        string InvoiceNumber,
+        DateOnly IssuedOn,
+        DateOnly DueOn,
+        string Status,
+        decimal Subtotal,
+        decimal Tax,
+        decimal Total);
+
+    private record OptimizeRouteRequestDto(DeliveryStopDto Depot, IReadOnlyList<DeliveryStopDto> Stops);
+    private record DeliveryStopDto(string Name, GeoCoordinateDto Location);
+    private record GeoCoordinateDto(double Latitude, double Longitude);
+    private record OptimizeRouteResponseDto(IReadOnlyList<RouteStepDto> OrderedStops, double TotalDistanceKm, double TotalDurationMinutes);
+    private record RouteStepDto(string Name, GeoCoordinateDto Location, int Order, double? DistanceFromPreviousKm, double? DurationFromPreviousMinutes);
+}

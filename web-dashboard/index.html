@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>ArcGIS Facturation & Logistique</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="https://js.arcgis.com/4.28/esri/themes/light/main.css" />
+    <script src="https://js.arcgis.com/4.28/"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js" integrity="sha512-yMqGXivpKIG9zT0iy5uiO5S94BTlKShNAfC8euxEmbgVCNnE1MdIVaAe9mSS75VTDAXX890w9DquknxOpo6Ebg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Suite ArcGIS — Facturation & Livraison</h1>
+      <p>
+        Dashboard web interactif démontrant la visualisation temps réel des factures et des tournées de livraison optimisées.
+      </p>
+    </header>
+    <main>
+      <section class="panel">
+        <h2>Clients & Factures</h2>
+        <div id="invoice-list"></div>
+      </section>
+      <section class="panel map-panel">
+        <h2>Map — Optimisation des tournées</h2>
+        <div id="viewDiv"></div>
+        <div class="controls">
+          <label for="travelMode">Mode de déplacement</label>
+          <select id="travelMode">
+            <option value="Driving">Routier (conduite)</option>
+            <option value="Trucking">Poids lourd</option>
+            <option value="Walking">Piéton</option>
+          </select>
+          <button id="optimizeRouteBtn">Calculer l'itinéraire</button>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>Suivi temps réel</h2>
+        <ul id="vehicleLogs"></ul>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewModels="clr-namespace:ArcGis.Mobile.Maui.ViewModels"
+             xmlns:esri="clr-namespace:Esri.ArcGISRuntime.Maui;assembly=Esri.ArcGISRuntime.Maui"
+             x:Class="ArcGis.Mobile.Maui.MainPage"
+             x:DataType="viewModels:MainViewModel">
+    <ScrollView>
+        <VerticalStackLayout Spacing="12" Padding="16">
+            <Label Text="Suite ArcGIS Mobile" FontAttributes="Bold" FontSize="24" />
+            <Label Text="Facturation & logistique avec suivi en temps reel" FontSize="14" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+
+            <Button Text="Actualiser" Command="{Binding InitializeAsyncCommand}" />
+
+            <Label Text="Factures" FontAttributes="Bold" />
+            <CollectionView ItemsSource="{Binding Invoices}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Frame Padding="8" Margin="0,4">
+                            <VerticalStackLayout>
+                                <Label Text="{Binding InvoiceNumber}" FontAttributes="Bold" />
+                                <Label Text="{Binding ClientReference}" />
+                                <Label Text="{Binding Total}" />
+                                <Label Text="{Binding Status}" />
+                            </VerticalStackLayout>
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <Label Text="Itineraire optimise" FontAttributes="Bold" />
+            <esri:MapView x:Name="RouteMapView" HeightRequest="360" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

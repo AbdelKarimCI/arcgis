@@ -1,0 +1,6 @@
+@ArcGis.Billing.Api_HostAddress = http://localhost:5226
+
+GET {{ArcGis.Billing.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

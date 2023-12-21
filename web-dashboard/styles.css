@@ -1,0 +1,85 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #f5f6fa;
+  color: #2d3436;
+}
+
+header {
+  background: #023859;
+  color: white;
+  padding: 2rem;
+}
+
+main {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+.panel {
+  background: white;
+  border-radius: 12px;
+  padding: 1rem;
+  box-shadow: 0 12px 32px rgba(2, 56, 89, 0.08);
+}
+
+.map-panel {
+  min-height: 480px;
+  display: flex;
+  flex-direction: column;
+}
+
+#viewDiv {
+  flex: 1;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.controls {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1rem;
+  align-items: center;
+}
+
+button {
+  padding: 0.5rem 1.25rem;
+  border: none;
+  border-radius: 6px;
+  background: #028090;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #02607a;
+}
+
+#invoice-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.invoice-card {
+  border-left: 4px solid #028090;
+  padding-left: 0.75rem;
+}
+
+#vehicleLogs {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+#vehicleLogs li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #ecf0f1;
+  font-family: "Consolas", monospace;
+}

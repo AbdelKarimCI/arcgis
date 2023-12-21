@@ -1,0 +1,28 @@
+# Build artifacts
+bin/
+obj/
+*.user
+*.suo
+*.userprefs
+*.tmp
+*.log
+*.vs/
+
+# Dotnet
+*.ide/
+
+# npm
+node_modules/
+
+# VSCode
+.vscode/
+
+# Rider
+.idea/
+
+# Blazor
+src/ArcGis.GeoBlazor.Web/wwwroot/dist/
+
+# Maui platform build output
+src/ArcGis.Mobile.Maui/Platforms/**/bin/
+src/ArcGis.Mobile.Maui/Platforms/**/obj/
