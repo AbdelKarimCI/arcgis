@@ -1,0 +1,27 @@
+plugins {
+    id 'application'
+}
+
+repositories {
+    mavenCentral()
+    maven { url 'https://esri.jfrog.io/artifactory/arcgis' }
+}
+
+dependencies {
+    implementation 'com.esri.arcgisruntime:arcgis-java:200.5.0'
+}
+
+application {
+    mainClass = 'com.arcgis.desktop.MainApp'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+run {
+    systemProperty 'ARCGIS_API_KEY', System.getenv('ARCGIS_API_KEY')
+    systemProperty 'BACKEND_URL', System.getenv('BACKEND_URL')
+}

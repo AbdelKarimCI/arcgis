@@ -1,0 +1,41 @@
+<header>
+  <h1>{{ title }}</h1>
+  <p>
+    Exemple Angular standalone affichant les factures et la tournée optimisée avec ArcGIS JS API.
+  </p>
+</header>
+
+<main>
+  <section class="panel">
+    <h2>Factures</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Facture</th>
+          <th>Client</th>
+          <th>Total</th>
+          <th>Statut</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let invoice of invoices$ | async">
+          <td>{{ invoice.invoiceNumber }}</td>
+          <td>{{ invoice.clientId }}</td>
+          <td>{{ invoice.total | number: '1.2-2' }} €</td>
+          <td>{{ invoice.status }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <h2>Carte ArcGIS</h2>
+    <div id="viewDiv"></div>
+    <ng-container *ngIf="route$ | async as route">
+      <p>
+        Distance: {{ route.totalDistanceKm | number: '1.2-2' }} km — Durée:
+        {{ route.totalDurationMinutes | number: '1.1-1' }} min
+      </p>
+    </ng-container>
+  </section>
+</main>
